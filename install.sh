@@ -167,7 +167,7 @@ else
     esac
     java_dir="/opt/jdk-21"
     tmp="$(mktemp -d)"
-    curl -fL --retry 3 "https://api.adoptium.net/v3/binary/latest/21/ga/linux/${temurin_arch}/jdk/hotspot/normal/eclipse" -o "$tmp/jdk.tar.gz"
+    curl -fL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 30 "https://api.adoptium.net/v3/binary/latest/21/ga/linux/${temurin_arch}/jdk/hotspot/normal/eclipse" -o "$tmp/jdk.tar.gz"
     mkdir -p "$java_dir"
     tar -xzf "$tmp/jdk.tar.gz" --strip-components=1 -C "$java_dir"
     rm -rf "$tmp"
@@ -203,7 +203,7 @@ if command -v gradle >/dev/null 2>&1 && gradle --version 2>/dev/null | grep -q "
 else
   info "Installation de Gradle ${GRADLE_VERSION}..."
   tmp="$(mktemp -d)"
-  curl -fL --retry 3 "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o "$tmp/gradle.zip"
+  curl -fL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 30 "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o "$tmp/gradle.zip"
   unzip -q "$tmp/gradle.zip" -d /opt
   ln -sfn "/opt/gradle-${GRADLE_VERSION}/bin/gradle" /usr/local/bin/gradle
   rm -rf "$tmp"
@@ -219,7 +219,7 @@ else
   info "Téléchargement des Android command-line tools officiels..."
   tmp="$(mktemp -d)"
   # Google's command-line tools package. If this revision is retired, update the URL to the current Linux package.
-  curl -fL --retry 3 "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$tmp/cmdline-tools.zip"
+  curl -fL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 30 "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$tmp/cmdline-tools.zip"
   mkdir -p "$tmp/extract"
   unzip -q "$tmp/cmdline-tools.zip" -d "$tmp/extract"
   rm -rf "$SDK/cmdline-tools/latest"
