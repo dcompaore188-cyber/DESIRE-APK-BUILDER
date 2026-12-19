@@ -111,7 +111,7 @@ else
     fail "Ubuntu existe mais ne démarre pas. Aucun fichier supprimé."
     exit 1
   fi
-  proot-distro install ubuntu
+  proot-distro install ubuntu:24.04
   ok "Ubuntu installé."
 fi
 ok "Connexion Ubuntu vérifiée."
