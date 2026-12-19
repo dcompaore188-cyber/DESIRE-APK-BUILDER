@@ -189,7 +189,7 @@ export JAVA_HOME="$JAVA_HOME_DETECTED"
 export PATH="\$JAVA_HOME/bin:\$PATH"
 export ANDROID_HOME="/root/android-sdk"
 export ANDROID_SDK_ROOT="\$ANDROID_HOME"
-export PATH="\$ANDROID_HOME/cmdline-tools/latest/bin:\$ANDROID_HOME/platform-tools:\$PATH"
+export PATH="/usr/lib/android-sdk/platform-tools:\$ANDROID_HOME/cmdline-tools/latest/bin:\$PATH"
 EOF
 export JAVA_HOME="$JAVA_HOME_DETECTED"
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -273,7 +273,7 @@ cat > /root/.bashrc.desire.tmp <<'EOF'
 export JAVA_HOME="$(awk -F'"' '/^export JAVA_HOME=/{print $2; exit}' /etc/profile.d/desire-android.sh)"
 export ANDROID_HOME="/root/android-sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:/opt/gradle-9.6.0/bin:$PATH"
+export PATH="$JAVA_HOME/bin:/usr/lib/android-sdk/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:/opt/gradle-9.6.0/bin:$PATH"
 EOF
 touch /root/.bashrc
 if ! grep -q 'DÉSIRÉ DIGITAL SERVICE — Android build environment' /root/.bashrc; then
