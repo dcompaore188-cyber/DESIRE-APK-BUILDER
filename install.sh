@@ -246,8 +246,8 @@ for component in "${sdk_components[@]}"; do
     continue
   fi
 
-  info "Installation SDK : $component (délai maximal 60 secondes)..."
-  if timeout 60 sdkmanager "$component"; then
+  info "Installation SDK : $component (délai maximal 300 secondes)..."
+  if timeout 300 sdkmanager "$component"; then
     ok "$component installé."
   else
     fail "Impossible d'installer $component dans le délai prévu. Vérifie les dépôts Android."
