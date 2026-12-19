@@ -135,6 +135,16 @@ printf '\n%s--- CONFIGURATION UBUNTU : APK BUILDER --- %s\n' "$P" "$Z"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get upgrade -y
+
+# Outils Android natifs pour Ubuntu ARM64
+if [[ "$(dpkg --print-architecture)" == "arm64" ]]; then
+  info "Installation des outils Android ARM64..."
+  apt-get install -y adb fastboot
+  command -v adb >/dev/null 2>&1 || { fail "ADB ARM64 introuvable."; exit 1; }
+  command -v fastboot >/dev/null 2>&1 || { fail "Fastboot ARM64 introuvable."; exit 1; }
+  ok "ADB et Fastboot ARM64 installés."
+fi
+
 if [[ "$INSTALL_MODE" == "essential" ]]; then
   base_packages=(ca-certificates curl wget unzip zip tar git python3)
 else
@@ -189,7 +199,7 @@ export JAVA_HOME="$JAVA_HOME_DETECTED"
 export PATH="\$JAVA_HOME/bin:\$PATH"
 export ANDROID_HOME="/root/android-sdk"
 export ANDROID_SDK_ROOT="\$ANDROID_HOME"
-export PATH="/usr/lib/android-sdk/platform-tools:\$ANDROID_HOME/cmdline-tools/latest/bin:\$PATH"
+export PATH="/usr/lib/android-sdk/platform-tools:\$ANDROID_HOME/cmdline-tools/latest/bin:\$ANDROID_HOME/platform-tools:\$PATH"
 EOF
 export JAVA_HOME="$JAVA_HOME_DETECTED"
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -230,7 +240,7 @@ else
 fi
 export ANDROID_HOME="$SDK"
 export ANDROID_SDK_ROOT="$SDK"
-export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$PATH"
+export PATH="/usr/lib/android-sdk/platform-tools:$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$PATH"
 if timeout 30 bash -c 'yes | sdkmanager --licenses >/dev/null 2>&1'; then
   ok "Vérification des licences Android terminée."
 else
@@ -273,7 +283,7 @@ cat > /root/.bashrc.desire.tmp <<'EOF'
 export JAVA_HOME="$(awk -F'"' '/^export JAVA_HOME=/{print $2; exit}' /etc/profile.d/desire-android.sh)"
 export ANDROID_HOME="/root/android-sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export PATH="$JAVA_HOME/bin:/usr/lib/android-sdk/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:/opt/gradle-9.6.0/bin:$PATH"
+export PATH="$JAVA_HOME/bin:/usr/lib/android-sdk/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:/opt/gradle-9.6.0/bin:$PATH"
 EOF
 touch /root/.bashrc
 if ! grep -q 'DÉSIRÉ DIGITAL SERVICE — Android build environment' /root/.bashrc; then
@@ -285,7 +295,8 @@ printf '\n%s--- VÉRIFICATIONS FINALES --- %s\n' "$P" "$Z"
 java -version
 gradle --version | sed -n '1,8p'
 timeout 15 sdkmanager --version
-if [[ -x "$SDK/platform-tools/adb" ]]; then ok "ADB présent."; else warn "ADB absent."; fi
+if command -v adb >/dev/null 2>&1; then ok "ADB présent : $(command -v adb)"; else warn "ADB absent."; fi
+if command -v fastboot >/dev/null 2>&1; then ok "Fastboot présent : $(command -v fastboot)"; else warn "Fastboot absent."; fi
 ok "Environnement Android configuré."
 warn "Le SDK et les outils téléchargés occupent plusieurs Go. Garde une connexion stable et assez d'espace libre."
 warn "Les projets peuvent demander d'autres versions de SDK, NDK ou Build Tools selon leur configuration Gradle."
@@ -303,7 +314,7 @@ else
 fi
 
 step "Vérification finale"
-if proot-distro login ubuntu -- bash -lc 'source /etc/profile.d/desire-android.sh 2>/dev/null; java -version >/dev/null 2>&1 && gradle --version >/dev/null 2>&1 && test -x /root/android-sdk/cmdline-tools/latest/bin/sdkmanager'; then
+if proot-distro login ubuntu -- bash -lc 'source /etc/profile.d/desire-android.sh 2>/dev/null; java -version >/dev/null 2>&1 && gradle --version >/dev/null 2>&1 && test -x /root/android-sdk/cmdline-tools/latest/bin/sdkmanager && { [[ "$(dpkg --print-architecture)" != "arm64" ]] || { command -v adb >/dev/null 2>&1 && command -v fastboot >/dev/null 2>&1; }; }'; then
   ok "Java, Gradle et Android SDK sont détectés."
 else
   fail "Certains outils n'ont pas pu être validés. Installation non confirmée."
@@ -342,7 +353,8 @@ for d in /root/android-sdk/platforms/* /root/android-sdk/build-tools/* /root/and
   [ -d "$d" ] && printf "[OK] %s\n" "${d##*/}"
 done
 [ -x /root/android-sdk/cmdline-tools/latest/bin/sdkmanager ] && echo "[OK] sdkmanager présent"
-[ -x /root/android-sdk/platform-tools/adb ] && echo "[OK] ADB présent"
+command -v adb >/dev/null 2>&1 && echo "[OK] ADB présent"
+command -v fastboot >/dev/null 2>&1 && echo "[OK] Fastboot présent"
 [ -d /root/android-sdk/ndk ] && find /root/android-sdk/ndk -mindepth 1 -maxdepth 1 -type d -print -quit | grep -q . && echo "[OK] NDK présent" || echo "[INFO] NDK absent ou non installé"
 '
 
