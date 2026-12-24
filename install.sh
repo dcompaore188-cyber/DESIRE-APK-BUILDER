@@ -248,7 +248,7 @@ else
 fi
 
 # DÉSIRÉ DIGITAL SERVICE — installation SDK avec gestion des versions disponibles
-sdk_components=("platform-tools" "platforms;android-34" "platforms;android-35" "platforms;android-36" "build-tools;34.0.0" "build-tools;35.0.0" "build-tools;36.0.0")
+sdk_components=("platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0")
 for component in "${sdk_components[@]}"; do
   path="${component//;/\/}"
   if [[ -d "$SDK/$path" ]]; then
@@ -256,8 +256,8 @@ for component in "${sdk_components[@]}"; do
     continue
   fi
 
-  info "Installation SDK : $component (délai maximal 300 secondes)..."
-  if timeout 300 sdkmanager "$component"; then
+  info "Installation SDK : $component (délai maximal 900 secondes)..."
+  if timeout 900 sdkmanager "$component"; then
     ok "$component installé."
   else
     fail "Impossible d'installer $component dans le délai prévu. Vérifie les dépôts Android."
