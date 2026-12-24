@@ -248,7 +248,7 @@ else
 fi
 
 # DÉSIRÉ DIGITAL SERVICE — installation SDK avec gestion des versions disponibles
-sdk_components=("platform-tools" "platforms;android-35" "build-tools;35.0.0")
+sdk_components=("platform-tools" "platforms;android-34" "platforms;android-35" "platforms;android-36" "build-tools;34.0.0" "build-tools;35.0.0" "build-tools;36.0.0")
 for component in "${sdk_components[@]}"; do
   path="${component//;/\/}"
   if [[ -d "$SDK/$path" ]]; then
@@ -276,6 +276,31 @@ if [[ "${DESIRE_INSTALL_NDK:-0}" == "1" ]]; then
 else
   info "NDK/CMake ignorés : composants facultatifs."
 fi
+
+# DESIRE_BUILD_COMMAND_INSTALL
+cat > /usr/local/bin/desire-build <<'DESIRE_BUILD'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+TASK="${1:-assembleDebug}"
+
+if [[ ! "$TASK" =~ ^[A-Za-z0-9:_-]+$ ]]; then
+  echo "[ERREUR] Tâche Gradle invalide."
+  exit 1
+fi
+
+if [[ ! -f settings.gradle && ! -f settings.gradle.kts ]]; then
+  echo "[ERREUR] Place-toi à la racine du projet Android."
+  exit 1
+fi
+
+if [[ -x ./gradlew ]]; then
+  ./gradlew "$TASK" --no-daemon
+else
+  gradle "$TASK" --no-daemon
+fi
+DESIRE_BUILD
+chmod 755 /usr/local/bin/desire-build
 
 # Persistent environment for root shell and future sessions.
 cat > /root/.bashrc.desire.tmp <<'EOF'
